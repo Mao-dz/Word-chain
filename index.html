@@ -1,196 +1,124 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Word Chain Game</title>
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      margin-top: 40px;
+      background: linear-gradient(to right, #74ebd5, #acb6e5);
+    }
 
-<title>Word Chain</title>
+    input {
+      padding: 10px;
+      width: 250px;
+      border-radius: 10px;
+      border: none;
+      margin: 5px;
+    }
 
-<style>
+    button {
+      padding: 10px 15px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      margin: 5px;
+    }
 
-body{
-    background:#111;
-    color:white;
-    font-family:Arial;
-    text-align:center;
-    padding:40px;
-}
+    #list {
+      margin-top: 20px;
+      font-size: 20px;
+      color: white;
+    }
 
-.container{
-    max-width:600px;
-    margin:auto;
-    background:#1e1e1e;
-    padding:25px;
-    border-radius:20px;
-    box-shadow:0 0 20px rgba(0,0,0,0.5);
-}
+    #score {
+      margin-top: 10px;
+      font-size: 22px;
+      color: yellow;
+    }
 
-h1{
-    color:#00ff99;
-}
-
-input{
-    width:80%;
-    padding:12px;
-    margin:10px;
-    border:none;
-    border-radius:10px;
-    font-size:16px;
-    outline:none;
-}
-
-#results{
-    margin-top:20px;
-    text-align:left;
-}
-
-.word{
-    background:#2a2a2a;
-    margin:5px 0;
-    padding:10px;
-    border-radius:10px;
-}
-
-.tip{
-    color:gray;
-    font-size:14px;
-}
-
-</style>
+    .error {
+      color: red;
+      margin-top: 10px;
+    }
+  </style>
 </head>
 
 <body>
 
-<div class="container">
+<h2>🔥 WORD CHAIN GAME</h2>
 
-<h1>🔥 Word Chain</h1>
+<input id="wordInput" placeholder="Nhập từ..." />
+<button onclick="addWord()">Thêm</button>
 
-<p class="tip">
-Nhập từ để tìm kiếm
-</p>
+<div id="score">Điểm: 0</div>
+<div id="error" class="error"></div>
 
-<input
-type="text"
-id="searchInput"
-placeholder="Tìm từ..."
->
-
-<div id="results"></div>
-
-<hr>
-
-<p class="tip">
-Nhập từ mới rồi nhấn Enter
-</p>
-
-<input
-type="text"
-id="newWord"
-placeholder="Ví dụ: con mèo"
->
-
-</div>
+<div id="list"></div>
 
 <script>
+let words = [];
+let score = 0;
 
-let dictionary = JSON.parse(localStorage.getItem("dictionary")) || [
+// ===== HIỂN THỊ DANH SÁCH =====
+function renderList() {
+  let listDiv = document.getElementById("list");
+  listDiv.innerHTML = "";
 
-    "con mèo",
-    "con chó",
-    "con cá",
-    "con hổ",
-    "đi học",
-    "học sinh"
-
-];
-
-const searchInput = document.getElementById("searchInput");
-const newWordInput = document.getElementById("newWord");
-const results = document.getElementById("results");
-
-function showResults(text){
-
-    results.innerHTML = "";
-
-    if(text.trim() === ""){
-        return;
-    }
-
-    let filtered = dictionary.filter(word =>
-        word.toLowerCase().includes(text.toLowerCase())
-    );
-
-    if(filtered.length === 0){
-
-        results.innerHTML =
-        "<div class='word'>Không tìm thấy</div>";
-
-        return;
-    }
-
-    filtered.forEach(word => {
-
-        let div = document.createElement("div");
-
-        div.className = "word";
-
-        div.textContent = word;
-
-        results.appendChild(div);
-
-    });
-
+  words.forEach((w, index) => {
+    listDiv.innerHTML += `
+      <div style="margin:5px; color:white;">
+        ${w}
+        <button onclick="deleteWord(${index})">❌</button>
+      </div>
+    `;
+  });
 }
 
-function addWord(){
+// ===== THÊM TỪ =====
+function addWord() {
+  let input = document.getElementById("wordInput");
+  let word = input.value.trim().toLowerCase();
+  let error = document.getElementById("error");
 
-    let newWord = newWordInput.value.trim();
+  if(word === "") return;
 
-    if(newWord === ""){
-        return;
+  if(words.length > 0) {
+    let lastWord = words[words.length - 1];
+    let lastChar = lastWord[lastWord.length - 1];
+
+    if(word[0] !== lastChar) {
+      error.innerText = "❌ Sai luật! Từ phải bắt đầu bằng chữ: " + lastChar;
+      return;
     }
+  }
 
-    if(dictionary.includes(newWord)){
-        return;
-    }
+  error.innerText = "";
+  words.push(word);
+  score++;
 
-    dictionary.push(newWord);
+  document.getElementById("score").innerText = "Điểm: " + score;
 
-    localStorage.setItem(
-        "dictionary",
-        JSON.stringify(dictionary)
-    );
-
-    newWordInput.value = "";
-
+  input.value = "";
+  renderList();
 }
 
-searchInput.addEventListener("input", function(){
+// ===== XÓA TỪ =====
+function deleteWord(index) {
+  words.splice(index, 1);
 
-    showResults(this.value);
+  if(score > 0) score--;
 
+  document.getElementById("score").innerText = "Điểm: " + score;
+
+  renderList();
+}
+
+// Enter để thêm từ
+document.getElementById("wordInput").addEventListener("keypress", function(e){
+  if(e.key === "Enter") addWord();
 });
-
-searchInput.addEventListener("keypress", function(e){
-
-    if(e.key === "Enter"){
-
-        showResults(this.value);
-
-    }
-
-});
-
-newWordInput.addEventListener("keypress", function(e){
-
-    if(e.key === "Enter"){
-
-        addWord();
-
-    }
-
-});
-
 </script>
 
 </body>
