@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Word Chain</title>
+
+<style>
+
+body{
+    background:#111;
+    color:white;
+    font-family:Arial;
+    text-align:center;
+    padding:40px;
+}
+
+.container{
+    max-width:600px;
+    margin:auto;
+    background:#1e1e1e;
+    padding:25px;
+    border-radius:20px;
+    box-shadow:0 0 20px rgba(0,0,0,0.5);
+}
+
+h1{
+    color:#00ff99;
+}
+
+input{
+    width:80%;
+    padding:12px;
+    margin:10px;
+    border:none;
+    border-radius:10px;
+    font-size:16px;
+    outline:none;
+}
+
+#results{
+    margin-top:20px;
+    text-align:left;
+}
+
+.word{
+    background:#2a2a2a;
+    margin:5px 0;
+    padding:10px;
+    border-radius:10px;
+}
+
+.tip{
+    color:gray;
+    font-size:14px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🔥 Word Chain</h1>
+
+<p class="tip">
+Nhập từ để tìm kiếm
+</p>
+
+<input
+type="text"
+id="searchInput"
+placeholder="Tìm từ..."
+>
+
+<div id="results"></div>
+
+<hr>
+
+<p class="tip">
+Nhập từ mới rồi nhấn Enter
+</p>
+
+<input
+type="text"
+id="newWord"
+placeholder="Ví dụ: con mèo"
+>
+
+</div>
+
+<script>
+
+let dictionary = JSON.parse(localStorage.getItem("dictionary")) || [
+
+    "con mèo",
+    "con chó",
+    "con cá",
+    "con hổ",
+    "đi học",
+    "học sinh"
+
+];
+
+const searchInput = document.getElementById("searchInput");
+const newWordInput = document.getElementById("newWord");
+const results = document.getElementById("results");
+
+function showResults(text){
+
+    results.innerHTML = "";
+
+    if(text.trim() === ""){
+        return;
+    }
+
+    let filtered = dictionary.filter(word =>
+        word.toLowerCase().includes(text.toLowerCase())
+    );
+
+    if(filtered.length === 0){
+
+        results.innerHTML =
+        "<div class='word'>Không tìm thấy</div>";
+
+        return;
+    }
+
+    filtered.forEach(word => {
+
+        let div = document.createElement("div");
+
+        div.className = "word";
+
+        div.textContent = word;
+
+        results.appendChild(div);
+
+    });
+
+}
+
+function addWord(){
+
+    let newWord = newWordInput.value.trim();
+
+    if(newWord === ""){
+        return;
+    }
+
+    if(dictionary.includes(newWord)){
+        return;
+    }
+
+    dictionary.push(newWord);
+
+    localStorage.setItem(
+        "dictionary",
+        JSON.stringify(dictionary)
+    );
+
+    newWordInput.value = "";
+
+}
+
+searchInput.addEventListener("input", function(){
+
+    showResults(this.value);
+
+});
+
+searchInput.addEventListener("keypress", function(e){
+
+    if(e.key === "Enter"){
+
+        showResults(this.value);
+
+    }
+
+});
+
+newWordInput.addEventListener("keypress", function(e){
+
+    if(e.key === "Enter"){
+
+        addWord();
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
